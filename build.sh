@@ -185,6 +185,7 @@ if [ "$HOST_OS" = 'Linux' ]; then
         -DSDL_RENDER=ON
         -DSDL_RENDER_VULKAN=ON
         -DSDL_X11=ON
+        -DSDL_X11_XCURSOR=ON
     )
 fi
 if [ "$HOST_OS" = 'Darwin' ]; then
@@ -199,6 +200,7 @@ require_cmake_bool_off libs/CMakeCache.txt SDL_VIRTUAL_JOYSTICK
 require_cmake_bool_on libs/CMakeCache.txt SDL_CAMERA
 if [ "$HOST_OS" = 'Linux' ]; then
     require_cmake_bool_on libs/CMakeCache.txt SDL_X11
+    require_cmake_bool_on libs/CMakeCache.txt SDL_X11_XCURSOR
     require_cmake_bool_on libs/CMakeCache.txt SDL_VULKAN
 fi
 if [ "$HOST_OS" = 'Darwin' ]; then
@@ -221,6 +223,7 @@ require_cmake_bool_on libs_virtual/CMakeCache.txt SDL_VIRTUAL_JOYSTICK
 cmake --build libs_virtual --target SDL3-shared --config Release --parallel "$BUILD_JOBS"
 if [ "$HOST_OS" = 'Linux' ]; then
     require_file_contains "libs/SDL/libSDL3.so" "vkCreateXlibSurfaceKHR failed"
+    require_file_contains "libs/SDL/libSDL3.so" "XcursorImageLoadCursor"
 fi
 
 if [ "$HOST_OS" = 'Darwin' ]; then

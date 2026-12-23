@@ -140,6 +140,7 @@ if [ "$HOST_OS" = 'Linux' ]; then
         -DSDL_RENDER=ON
         -DSDL_RENDER_VULKAN=ON
         -DSDL_X11=ON
+        -DSDL_X11_XCURSOR=ON
     )
 fi
 if [ "$HOST_OS" = 'Darwin' ]; then
@@ -152,6 +153,7 @@ cmake -S . -B libs -DSDL_SHARED=OFF -DSDL_STATIC=ON -DBUILD_SHARED_LIBS=OFF -DCM
 require_cmake_bool_on libs/CMakeCache.txt SDL_CAMERA
 if [ "$HOST_OS" = 'Linux' ]; then
     require_cmake_bool_on libs/CMakeCache.txt SDL_X11
+    require_cmake_bool_on libs/CMakeCache.txt SDL_X11_XCURSOR
     require_cmake_bool_on libs/CMakeCache.txt SDL_VULKAN
 fi
 if [ "$HOST_OS" = 'Darwin' ]; then
