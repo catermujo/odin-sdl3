@@ -11,8 +11,8 @@ when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32 {
     }
     SYSTEM_SUPPORT :: false
 } else {
-    SYSTEM_SUPPORT :: ODIN_OS != .Windows && (ODIN_OS != .Darwin || !MIXER)
-    LINK :: #config(SDL3_LINK, "system" when SYSTEM_SUPPORT else "shared")
+    SYSTEM_SUPPORT :: ODIN_OS != .Windows && !ODIN_PLATFORM_SUBTARGET_IOS && ODIN_PLATFORM_SUBTARGET != .Android && (ODIN_OS != .Darwin || !MIXER)
+    LINK :: #config(SDL3_LINK, "system" when SYSTEM_SUPPORT else "static" when ODIN_PLATFORM_SUBTARGET_IOS else "shared")
 
     when VIRTUAL_JOYSTICK && LINK != "shared" {
         #panic("SDL3_VIRTUAL_JOYSTICK requires shared SDL linkage")
@@ -77,6 +77,40 @@ when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32 {
             }
         } else {
             #panic("vendor/sdl supports windows amd64/arm64 only")
+        }
+    } else when ODIN_OS == .Darwin && ODIN_PLATFORM_SUBTARGET_IOS {
+        when ODIN_ARCH == .arm64 && ODIN_PLATFORM_SUBTARGET == .iPhoneSimulator {
+            @(require) foreign import "system:System"
+            @(require) foreign import "system:ObjC"
+            @(require) foreign import "system:iconv"
+            @(require) foreign import "system:AVFoundation.framework"
+            @(require) foreign import "system:Foundation.framework"
+            @(require) foreign import "system:UIKit.framework"
+            @(require) foreign import "system:CoreFoundation.framework"
+            @(require) foreign import "system:CoreAudio.framework"
+            @(require) foreign import "system:CoreMedia.framework"
+            @(require) foreign import "system:UniformTypeIdentifiers.framework"
+            @(require) foreign import "system:CoreGraphics.framework"
+            @(require) foreign import "system:CoreVideo.framework"
+            @(require) foreign import "system:CoreMotion.framework"
+            @(require) foreign import "system:CoreHaptics.framework"
+            @(require) foreign import "system:CoreBluetooth.framework"
+            @(require) foreign import "system:AudioToolbox.framework"
+            @(require) foreign import "system:QuartzCore.framework"
+            @(require) foreign import "system:GameController.framework"
+            @(require) foreign import "system:Metal.framework"
+            @(require) foreign import "system:OpenGLES.framework"
+            @(export)
+            foreign import lib "iossim_arm64/SDL3.iossim.a"
+        } else {
+            #panic("vendor/sdl iOS support currently provides arm64 iphonesimulator only")
+        }
+    } else when ODIN_PLATFORM_SUBTARGET == .Android {
+        when ODIN_ARCH == .arm64 {
+            @(export)
+            foreign import lib "android_arm64/libSDL3.so"
+        } else {
+            #panic("vendor/sdl Android support currently provides arm64 only")
         }
     } else when ODIN_OS == .Darwin {
         when ODIN_ARCH == .amd64 {

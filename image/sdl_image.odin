@@ -21,6 +21,21 @@ when ODIN_OS == .Windows {
     } else {
         #panic("vendor/sdl/image supports windows amd64/arm64 only")
     }
+} else when ODIN_OS == .Darwin && ODIN_PLATFORM_SUBTARGET_IOS {
+    when ODIN_ARCH == .arm64 && ODIN_PLATFORM_SUBTARGET == .iPhoneSimulator {
+        @(require) foreign import "system:ImageIO.framework"
+        @(require) foreign import "system:CoreGraphics.framework"
+        @(require) foreign import "system:MobileCoreServices.framework"
+        foreign import lib "iossim_arm64/SDL3_image.iossim.a"
+    } else {
+        #panic("vendor/sdl/image iOS support currently provides arm64 iphonesimulator only")
+    }
+} else when ODIN_PLATFORM_SUBTARGET == .Android {
+    when ODIN_ARCH == .arm64 {
+        foreign import lib "android_arm64/libSDL3_image.so"
+    } else {
+        #panic("vendor/sdl/image Android support currently provides arm64 only")
+    }
 } else when ODIN_OS == .Darwin {
     when ODIN_ARCH == .amd64 {
         when SDL.LINK == "static" {
