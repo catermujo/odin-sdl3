@@ -79,7 +79,7 @@ when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32 {
             #panic("vendor/sdl supports windows amd64/arm64 only")
         }
     } else when ODIN_OS == .Darwin && ODIN_PLATFORM_SUBTARGET_IOS {
-        when ODIN_ARCH == .arm64 && ODIN_PLATFORM_SUBTARGET == .iPhoneSimulator {
+        when ODIN_ARCH == .arm64 && (ODIN_PLATFORM_SUBTARGET == .iPhoneSimulator || ODIN_PLATFORM_SUBTARGET == .iPhone) {
             @(require) foreign import "system:System"
             @(require) foreign import "system:ObjC"
             @(require) foreign import "system:iconv"
@@ -100,10 +100,15 @@ when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32 {
             @(require) foreign import "system:GameController.framework"
             @(require) foreign import "system:Metal.framework"
             @(require) foreign import "system:OpenGLES.framework"
-            @(export)
-            foreign import lib "iossim_arm64/SDL3.iossim.a"
+            when ODIN_PLATFORM_SUBTARGET == .iPhoneSimulator {
+                @(export)
+                foreign import lib "iossim_arm64/SDL3.iossim.a"
+            } else {
+                @(export)
+                foreign import lib "ios_arm64/SDL3.ios.a"
+            }
         } else {
-            #panic("vendor/sdl iOS support currently provides arm64 iphonesimulator only")
+            #panic("vendor/sdl iOS support currently provides arm64 iphone/iphonesimulator only")
         }
     } else when ODIN_PLATFORM_SUBTARGET == .Android {
         when ODIN_ARCH == .arm64 {

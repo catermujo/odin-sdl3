@@ -22,13 +22,17 @@ when ODIN_OS == .Windows {
         #panic("vendor/sdl/image supports windows amd64/arm64 only")
     }
 } else when ODIN_OS == .Darwin && ODIN_PLATFORM_SUBTARGET_IOS {
-    when ODIN_ARCH == .arm64 && ODIN_PLATFORM_SUBTARGET == .iPhoneSimulator {
+    when ODIN_ARCH == .arm64 && (ODIN_PLATFORM_SUBTARGET == .iPhoneSimulator || ODIN_PLATFORM_SUBTARGET == .iPhone) {
         @(require) foreign import "system:ImageIO.framework"
         @(require) foreign import "system:CoreGraphics.framework"
         @(require) foreign import "system:MobileCoreServices.framework"
-        foreign import lib "iossim_arm64/SDL3_image.iossim.a"
+        when ODIN_PLATFORM_SUBTARGET == .iPhoneSimulator {
+            foreign import lib "iossim_arm64/SDL3_image.iossim.a"
+        } else {
+            foreign import lib "ios_arm64/SDL3_image.ios.a"
+        }
     } else {
-        #panic("vendor/sdl/image iOS support currently provides arm64 iphonesimulator only")
+        #panic("vendor/sdl/image iOS support currently provides arm64 iphone/iphonesimulator only")
     }
 } else when ODIN_PLATFORM_SUBTARGET == .Android {
     when ODIN_ARCH == .arm64 {
